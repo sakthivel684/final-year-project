@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Smart Bus Automated Attendance & Live Tracking System — Real-time monitoring dashboard for bus fleets"/>
+  <title>Smart Bus System — Monitoring Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🚌</div>
+      <div class="logo-text">
+        <span class="logo-title">SmartBus</span>
+        <span class="logo-sub">Fleet Monitor</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" id="nav-dashboard" onclick="showTab('dashboard')">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" id="nav-attendance" onclick="showTab('attendance')">
+        <span class="nav-icon">📋</span>
+        <span>Attendance</span>
+      </button>
+      <button class="nav-item" id="nav-tracking" onclick="showTab('tracking')">
+        <span class="nav-icon">📍</span>
+        <span>Live Tracking</span>
+      </button>
+      <button class="nav-item" id="nav-buses" onclick="showTab('buses')">
+        <span class="nav-icon">🚍</span>
+        <span>Buses</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="connection-status" id="conn-status">
+        <span class="status-dot"></span>
+        <span>Connecting…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════ MAIN CONTENT ═══════════ -->
+  <main class="main-content">
+
+    <!-- ─── TOP HEADER ─── -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <h1 id="page-title">Dashboard Overview</h1>
+        <p class="last-updated" id="last-updated-text">Loading…</p>
+      </div>
+      <div class="top-bar-right">
+        <div class="date-chip">
+          <span id="current-date"></span>
+        </div>
+        <button class="refresh-btn" onclick="refreshAll()" title="Refresh data">
+          ⟳ Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════ TAB: DASHBOARD ══════════ -->
+    <section class="tab-content active" id="tab-dashboard">
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card" id="kpi-total-buses">
+          <div class="kpi-icon kpi-blue">🚌</div>
+          <div>
+            <div class="kpi-value" id="kpi-buses-count">–</div>
+            <div class="kpi-label">Total Buses</div>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-checked-in">
+          <div class="kpi-icon kpi-green">✅</div>
+          <div>
+            <div class="kpi-value" id="kpi-in-count">–</div>
+            <div class="kpi-label">Checked IN Today</div>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-checked-out">
+          <div class="kpi-icon kpi-orange">🚪</div>
+          <div>
+            <div class="kpi-value" id="kpi-out-count">–</div>
+            <div class="kpi-label">Checked OUT Today</div>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-active-buses">
+          <div class="kpi-icon kpi-purple">📡</div>
+          <div>
+            <div class="kpi-value" id="kpi-active-count">–</div>
+            <div class="kpi-label">Active GPS Buses</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity & Map Preview -->
+      <div class="two-col-grid">
+
+        <!-- Recent Attendance -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Attendance</h2>
+            <button class="view-all-btn" onclick="showTab('attendance')">View All</button>
+          </div>
+          <div class="attendance-list" id="recent-attendance">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        </div>
+
+        <!-- Map preview -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Fleet Map Preview</h2>
+            <button class="view-all-btn" onclick="showTab('tracking')">Full Map</button>
+          </div>
+          <div id="map-preview" class="map-container-small"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════ TAB: ATTENDANCE ══════════ -->
+    <section class="tab-content" id="tab-attendance">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Attendance Records</h2>
+          <div class="filter-row">
+            <input type="date" id="attendance-date" class="date-input"
+              onchange="loadAttendance(this.value)"/>
+            <button class="refresh-btn" onclick="loadAttendance()">⟳</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="attendance-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Bus No.</th>
+                <th>Plate</th>
+                <th>Driver</th>
+                <th>Conductor</th>
+                <th>Status</th>
+                <th>Time</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-tbody">
+              <tr><td colspan="8" class="empty-msg">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ TAB: LIVE TRACKING ══════════ -->
+    <section class="tab-content" id="tab-tracking">
+      <div class="tracking-layout">
+        <!-- Full map -->
+        <div class="card map-card">
+          <div class="card-header">
+            <h2 class="card-title">📍 Live Bus Tracking</h2>
+            <div class="map-controls">
+              <button class="refresh-btn" onclick="refreshMapMarkers()">⟳ Update</button>
+            </div>
+          </div>
+          <div id="main-map" class="map-container-large"></div>
+        </div>
+
+        <!-- Bus list sidebar in tracking tab -->
+        <div class="card bus-list-card">
+          <div class="card-header">
+            <h2 class="card-title">Live Buses</h2>
+          </div>
+          <div id="live-bus-list" class="bus-list-scroll">
+            <p class="empty-msg">Loading buses…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ TAB: BUSES ══════════ -->
+    <section class="tab-content" id="tab-buses">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bus Fleet</h2>
+        </div>
+        <div class="bus-cards-grid" id="bus-cards-grid">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════ GOOGLE MAPS SCRIPT ═══════════ -->
+  <!-- Replace YOUR_API_KEY with your actual Google Maps API key -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMaps" async defer></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

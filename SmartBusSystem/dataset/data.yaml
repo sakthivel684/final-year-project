@@ -1,0 +1,28 @@
+# dataset/data.yaml
+# YOLOv8 Dataset Configuration for Number Plate Detection
+
+# Dataset root (relative to train.py location)
+path: ../dataset
+
+# Paths relative to 'path'
+train: images/train
+val:   images/val
+
+# Number of classes
+nc: 1
+
+# Class names
+names:
+  0: license_plate
+
+# ── Dataset Collection Tips ──────────────────────────────────────────────
+# 1. Collect 300–500 images of buses with visible number plates
+# 2. Include various: lighting, distances, angles, weather conditions
+# 3. Label using LabelImg (https://github.com/HumanSignal/labelImg)
+#    - Select YOLO format when saving
+# 4. Split 80% train / 20% val
+#
+# YOLO Label Format (one .txt per image, same basename):
+#   <class_id> <x_center> <y_center> <width> <height>
+#   All values are normalised [0.0, 1.0]
+#   Example: 0 0.512 0.437 0.234 0.098

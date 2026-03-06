@@ -1,0 +1,131 @@
+# Example API Requests — Smart Bus System
+
+## 1. Mark Attendance (POST /mark_attendance)
+
+### Success — First Detection (IN)
+curl -X POST http://localhost:5000/mark_attendance \
+  -H "Content-Type: application/json" \
+  -d '{"plate_number": "TN01AB1234", "confidence": 0.94}'
+
+Response:
+{
+  "status": "IN",
+  "bus_number": "BUS-101",
+  "driver_id": 1,
+  "conductor_id": 1,
+  "message": "Attendance marked as IN for bus BUS-101"
+}
+
+### Success — Second Detection (OUT)
+curl -X POST http://localhost:5000/mark_attendance \
+  -H "Content-Type: application/json" \
+  -d '{"plate_number": "TN01AB1234", "confidence": 0.89}'
+
+Response:
+{
+  "status": "OUT",
+  "bus_number": "BUS-101",
+  "driver_id": 1,
+  "conductor_id": 1,
+  "message": "Attendance marked as OUT for bus BUS-101"
+}
+
+### Error — Plate Not Found
+Response (404):
+{ "error": "Plate 'XX99ZZ9999' not found in database." }
+
+### Error — Already IN/OUT
+Response (200):
+{ "status": "IGNORED", "bus_number": "BUS-101", "message": "Bus BUS-101 already has IN/OUT for today. Ignoring." }
+
+---
+
+## 2. Get Attendance (GET /attendance)
+
+### Today's Records
+curl http://localhost:5000/attendance
+
+### Specific Date
+curl "http://localhost:5000/attendance?date=2024-01-15"
+
+Response:
+{
+  "count": 3,
+  "records": [
+    {
+      "id": 1,
+      "bus_number": "BUS-101",
+      "plate_number": "TN01AB1234",
+      "driver_name": "Rajesh Kumar",
+      "driver_emp_id": "DRV001",
+      "conductor_name": "Anand Vel",
+      "conductor_emp_id": "CON001",
+      "status": "IN",
+      "detected_at": "2024-01-15 07:30:00",
+      "confidence_score": 0.94
+    }
+  ]
+}
+
+---
+
+## 3. Update Location (POST /update_location)
+
+curl -X POST http://localhost:5000/update_location \
+  -H "Content-Type: application/json" \
+  -d '{
+    "bus_id": 1,
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "speed": 42.5,
+    "heading": 180.0,
+    "accuracy": 4.2
+  }'
+
+Response:
+{
+  "record_id": 42,
+  "message": "Location updated for bus_id 1"
+}
+
+### Error — Invalid Coordinates
+Response (400):
+{ "error": "Invalid GPS coordinates." }
+
+---
+
+## 4. Get Location (GET /location)
+
+### All Buses
+curl http://localhost:5000/location
+
+### Specific Bus
+curl "http://localhost:5000/location?bus_id=1"
+
+Response:
+{
+  "count": 3,
+  "locations": [
+    {
+      "bus_id": 1,
+      "bus_number": "BUS-101",
+      "plate_number": "TN01AB1234",
+      "route": "Chennai Central - Tambaram",
+      "latitude": "13.08270000",
+      "longitude": "80.27070000",
+      "speed": 42.5,
+      "heading": 180.0,
+      "accuracy": 4.2,
+      "logged_at": "2024-01-15 08:32:10"
+    }
+  ]
+}
+
+---
+
+## 5. Health Check (GET /health)
+
+curl http://localhost:5000/health
+
+Response:
+{ "status": "ok", "service": "Smart Bus Backend API" }

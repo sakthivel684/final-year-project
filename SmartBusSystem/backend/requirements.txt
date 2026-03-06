@@ -1,0 +1,25 @@
+# Smart Bus System – Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# ── Web Framework ─────────────────────────────────────────────────────────
+Flask==3.0.3
+flask-cors==4.0.1
+python-dotenv==1.0.1
+gunicorn==22.0.0          # Production WSGI server (Linux/Mac)
+
+# ── Database ──────────────────────────────────────────────────────────────
+mysql-connector-python==8.4.0
+
+# ── Computer Vision & ANPR ───────────────────────────────────────────────
+opencv-python==4.10.0.84
+ultralytics==8.2.40        # YOLOv8
+pytesseract==0.3.10
+Pillow==10.4.0
+numpy==1.26.4
+
+# ── HTTP Requests (used by camera_feed.py) ────────────────────────────────
+requests==2.32.3
+
+# ── Utilities ─────────────────────────────────────────────────────────────
+torch==2.3.1               # Required by YOLOv8 (CPU build)
+torchvision==0.18.1

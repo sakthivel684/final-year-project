@@ -1,0 +1,61 @@
+# Dataset Format — Smart Bus ANPR System
+
+## YOLO Label Format
+Each image requires a corresponding .txt file with the same base name.
+Label values are normalised to [0.0, 1.0] relative to image dimensions.
+
+Format per line:
+  <class_id> <x_center> <y_center> <width> <height>
+
+Example (images/train/bus001.jpg → labels/train/bus001.txt):
+  0 0.512 0.437 0.234 0.098
+
+## Directory Structure
+dataset/
+  images/
+    train/
+      bus001.jpg
+      bus002.jpg
+      ...
+    val/
+      bus101.jpg
+      bus102.jpg
+      ...
+  labels/
+    train/
+      bus001.txt
+      bus002.txt
+      ...
+    val/
+      bus101.txt
+      bus102.txt
+      ...
+  data.yaml
+
+## Sample Label File Content (bus001.txt)
+0 0.5120 0.4370 0.2340 0.0980
+
+## CSV Metadata (optional, for tracking)
+image_name,plate_text,split,label_checked
+bus001.jpg,TN01AB1234,train,yes
+bus002.jpg,TN01CD5678,train,yes
+bus101.jpg,TN01EF9012,val,yes
+
+## Labelling Tool
+Install LabelImg:
+  pip install labelImg
+  labelImg dataset/images/train dataset/labels/train
+
+## Image Collection Tips
+1. Take 300–500 photos of buses at your campus/depot
+2. Vary: time of day, distance (2m–15m), angles, lighting
+3. Ensure number plate is clearly visible (not blurred/covered)
+4. Aim for 80% train / 20% val split
+5. At least 3–5 images per unique plate if possible
+
+## Roboflow (online labelling alternative)
+1. Go to https://roboflow.com
+2. Create project → "Object Detection"
+3. Upload images → annotate plates with "license_plate" class
+4. Export in "YOLOv8" format → download dataset
+5. Replace dataset/ folder contents
